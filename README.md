@@ -1,35 +1,36 @@
-
 # CloudFlow – Cloud-Based Data Warehouse & Automated ETL Pipeline
 
 CloudFlow is an end-to-end data engineering project built using the **Olist Brazilian E-Commerce Public Dataset**.
 
-The project focuses on developing an automated ETL pipeline that extracts raw data, cleans and transforms it, and organizes it into analytics-ready data warehouse tables.
+The project implements a layered ETL pipeline that extracts raw data, transforms and validates it, and organizes it into analytics-ready data warehouse tables. The processed data is stored in Google Cloud Storage and loaded into Google BigQuery for analytical querying and business intelligence.
 
-The objective is to demonstrate practical skills in data engineering, data modelling, data quality, cloud data warehousing and business intelligence.
+The project demonstrates practical skills in Python-based ETL development, dimensional data modelling, data quality validation, cloud data warehousing, workflow orchestration and business intelligence.
 
 ## Project Objectives
 
 - Build a structured ETL pipeline using Python.
 - Implement a layered data architecture (Raw, Bronze, Silver and Gold).
 - Clean and transform multiple related datasets.
-- Design fact and dimension tables using dimensional modelling.
+- Design fact, dimension and bridge tables using dimensional modelling.
 - Implement data quality checks and referential integrity validation.
 - Integrate Google Cloud Storage and BigQuery.
-- Automate workflows using Apache Airflow.
+- Orchestrate ETL workflows using Apache Airflow.
 - Develop business intelligence dashboards using Power BI.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | ETL development |
+| Python | ETL development and data processing |
 | Pandas | Data cleaning and transformation |
 | PyArrow | Parquet file processing |
-| Git and GitHub | Version control |
-| Google Cloud Storage | Cloud data storage (planned) |
-| Google BigQuery | Cloud data warehouse (planned) |
-| Apache Airflow | Workflow orchestration (planned) |
-| Power BI | Business intelligence (planned) |
+| SQL | Analytical queries and BigQuery views |
+| Google Cloud Storage | Cloud storage for processed data |
+| Google BigQuery | Cloud data warehouse and analytical querying |
+| Apache Airflow | ETL workflow orchestration |
+| Docker | Containerized Airflow environment |
+| Power BI | Business intelligence and dashboard development |
+| Git and GitHub | Version control and project management |
 
 ## Architecture
 
@@ -40,33 +41,44 @@ CloudFlow follows a four-layer data architecture:
 3. **Silver Layer:** Data is cleaned, standardized, validated and transformed.
 4. **Gold Layer:** Analytics-ready fact, dimension and bridge tables are created.
 
-### Current Pipeline
+### End-to-End Data Pipeline
 
 ```text
-Olist CSV Datasets
-        |
-        v
-    Raw Layer
-        |
-        v
-   Bronze Layer
-   (Parquet Files)
-        |
-        v
-   Silver Layer
- (Cleaned Parquet)
-        |
-        v
-    Gold Layer
-        |
-        +---- Dimension Tables
-        |
-        +---- Fact Tables
-        |
-        +---- Bridge Table
+              Olist CSV Dataset
+                      |
+                      v
+                  Raw Layer
+                      |
+                      v
+                 Bronze Layer
+                (Parquet Files)
+                      |
+                      v
+                 Silver Layer
+             (Cleaned & Validated)
+                      |
+                      v
+                  Gold Layer
+          (Facts, Dimensions, Bridge)
+                      |
+                      v
+            Google Cloud Storage
+                      |
+                      v
+               Google BigQuery
+                      |
+                      v
+             Analytical SQL Views
+                      |
+                      v
+                Power BI
+             Business Dashboard
+
+       Apache Airflow orchestrates
+       the local Bronze → Silver → Gold
+       ETL workflow.
 ```
 
-Google Cloud Storage, BigQuery, Airflow and Power BI will be integrated in subsequent development stages.
 
 ## Dataset
 
@@ -84,9 +96,9 @@ The source data contains nine CSV files covering:
 - Geolocation
 - Product category translations
 
-## Gold Data Warehouse
+## Data Warehouse – Gold Layer
 
-The Gold layer currently contains 10 tables.
+The Gold layer contains 10 analytics-ready tables.
 
 ### Fact Tables
 
@@ -115,7 +127,7 @@ The Gold layer currently contains 10 tables.
 
 ## Data Quality and Validation
 
-Data quality is a key part of CloudFlow.
+Data quality is an important part of CloudFlow.
 
 The implementation includes:
 
@@ -133,71 +145,210 @@ The implementation includes:
 All 10 Gold tables successfully passed validation.
 
 - Expected row counts matched.
-- No duplicate or missing table keys.
-- No invalid fact-to-dimension relationships.
-- No invalid geolocation bridge relationships.
+- Table key uniqueness checks passed.
+- Fact-to-dimension relationship checks passed.
+- Geolocation bridge integrity checks passed.
+
+## Cloud Storage – Google Cloud Storage
+
+Google Cloud Storage is used to store the processed Gold-layer Parquet files.
+
+The project uses a bucket in the `asia-south1` (Mumbai) region with the following organization:
+
+```text
+cloudflow-data/
+│
+├── bronze/
+│
+├── silver/
+│
+├── gold/
+│   ├── dimensions/
+│   ├── facts/
+│   └── bridges/
+│
+└── archive/
+```
+
+The 10 Gold tables have been uploaded to the GCS bucket.
+
+## Cloud Data Warehouse – Google BigQuery
+
+Google BigQuery is used as the analytical data warehouse.
+
+The project contains a dataset named `cloudflow_warehouse` with all 10 Gold tables loaded as native BigQuery tables.
+
+Analytical SQL views were developed to support business reporting and analysis, including:
+
+- `vw_order_sales`
+- `vw_monthly_sales`
+- `vw_payment_analysis`
+- `vw_customer_analysis`
+- `vw_unique_customer_analysis`
+- `vw_customer_segments`
+- `vw_product_analysis`
+- `vw_seller_analysis`
+- `vw_delivery_analysis`
+- `vw_review_analysis`
+- `vw_executive_summary`
+
+These views support analysis of sales performance, customer behaviour, product categories, sellers, payments, deliveries and customer reviews.
+
+## Workflow Orchestration – Apache Airflow
+
+Apache Airflow is used to orchestrate the local ETL workflow.
+
+The project uses Docker Compose to run an Airflow environment consisting of:
+
+- Airflow Webserver
+- Airflow Scheduler
+- PostgreSQL metadata database
+
+The DAG is named:
+
+`cloudflow_etl_pipeline`
+
+It coordinates the following processing stages:
+
+```text
+Bronze Ingestion
+       |
+       v
+Silver Transformation
+       |
+       v
+Gold Warehouse Generation
+       |
+       v
+Gold Layer Validation
+```
+
+The DAG has been executed successfully, and the Gold-layer validation has passed inside the Airflow environment.
+
+**Note:** The current DAG orchestrates local ETL scripts. Uploading files to GCS and loading tables into BigQuery remain separate manual steps.
+
+### Running Airflow Locally
+
+Open PowerShell and navigate to the Airflow directory:
+
+```powershell
+cd "E:\MSc DS\Projects\CloudFlow\airflow"
+```
+
+Start the services:
+
+```powershell
+docker compose up -d
+```
+
+Access the Airflow interface:
+
+`http://localhost:8080`
+
+Development login:
+
+- Username: `admin`
+- Password: `admin`
+
+Stop the services when finished:
+
+```powershell
+docker compose down
+```
+
+The command stops the containers while preserving the named PostgreSQL metadata volume.
+
+## Business Intelligence – Power BI
+
+Power BI is used to visualize the analytical results from BigQuery.
+
+The dashboard provides an executive overview of e-commerce performance through:
+
+- Total Orders
+- Delivered Orders
+- Cancelled Orders
+- Total Revenue
+- Monthly Revenue Trend
+- Top 10 Product Categories by Revenue
+
+### Dashboard Preview
+
+![CloudFlow Power BI Dashboard](docs/screenshots/powerbi_dashboard.png)
+
+The dashboard helps communicate business performance through KPI cards and visual analysis of revenue trends and product categories.
 
 ## Project Structure
 
 ```text
 CloudFlow/
-|
+│
 ├── data/
 │   ├── raw/
 │   ├── bronze/
 │   ├── silver/
+│   ├── processed/
+│   ├── sample/
 │   └── gold/
 │       ├── facts/
 │       ├── dimensions/
 │       └── bridges/
-|
+│
 ├── notebooks/
-|
+│
 ├── src/
 │   ├── ingestion/
 │   ├── transformation/
 │   ├── warehouse/
 │   └── utils/
-|
+│
 ├── sql/
 │   ├── staging/
 │   ├── transformations/
 │   └── marts/
-|
+│
 ├── dags/
+│
+├── airflow/
+│   ├── dags/
+│   ├── logs/
+│   ├── Dockerfile
+│   └── docker-compose.yaml
+│
 ├── tests/
 ├── logs/
+│
 ├── docs/
-|
+│   └── screenshots/
+│       └── powerbi_dashboard.png
+│
 ├── README.md
 ├── requirements.txt
 └── .gitignore
 ```
 
-## Development Roadmap
-
-- [x] Source dataset profiling and investigation
-- [x] Warehouse schema and relationship design
-- [x] Bronze layer ingestion
-- [x] Silver layer cleaning and transformation
-- [x] Gold dimension tables
-- [x] Gold fact tables
-- [x] Gold bridge table
-- [x] Gold layer validation
-- [ ] Finalize technical documentation
-- [ ] Integrate Google Cloud Storage
-- [ ] Load warehouse tables into BigQuery
-- [ ] Develop analytical SQL transformations
-- [ ] Automate workflows using Apache Airflow
-- [ ] Build Power BI dashboards
-- [ ] Implement additional monitoring and testing
+Large datasets, virtual environments, logs and sensitive configuration files are excluded from Git using `.gitignore`.
 
 ## Project Status
 
-**Current status:** Local Raw, Bronze, Silver and Gold layers implemented and validated.
+| Component | Status |
+|---|---|
+| Raw data ingestion | Completed |
+| Bronze layer | Completed |
+| Silver layer | Completed |
+| Gold dimensional modelling | Completed |
+| Data quality validation | Passed |
+| Google Cloud Storage integration | Completed |
+| BigQuery table loading | Completed |
+| Analytical SQL views | Completed |
+| Airflow orchestration | Completed |
+| Power BI dashboard | Completed |
+| GitHub version control | Completed |
 
-**Next milestone:** Google Cloud Storage and BigQuery integration.
+## Future Improvements
+
+- Implement incremental ETL processing.
+- Automate GCS uploads and BigQuery loading through Airflow.
+- Add advanced pipeline monitoring and alerting.
+- Expand automated testing and data quality reporting.
 
 ---
-
-*CloudFlow – Building reliable data pipelines and analytics-ready data warehouses.*
