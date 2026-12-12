@@ -1,0 +1,41 @@
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+*.json
+!requirements.json
+
+# Google Cloud credentials
+*service-account*.json
+*credentials*.json
+gcloud-credentials/
+
+# Logs
+logs/
+*.log
+
+# Local datasets
+data/raw/
+data/processed/
+data/bronze/
+data/silver/
+data/gold/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# VS Code local settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
